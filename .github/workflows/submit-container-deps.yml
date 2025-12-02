@@ -1,0 +1,27 @@
+name: Submit Container Dependencies
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'Container image to scan (e.g., nginx:latest or ghcr.io/owner/repo:tag)'
+        required: true
+        default: 'nginx:latest'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  submit-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Submit container dependencies to Dependency Graph
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ inputs.image }}
+          dependency-snapshot: true
+          artifact-name: sbom-${{ github.run_id }}
